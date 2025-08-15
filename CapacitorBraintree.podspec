@@ -14,4 +14,10 @@ Pod::Spec.new do |s|
   s.ios.deployment_target = '14.0'
   s.dependency 'Capacitor'
   s.swift_version = '5.1'
+
+  # Braintree dependencies
+  s.dependency 'Braintree', '~> 6.35.0'
+  s.dependency 'Braintree/DataCollector', '~> 6.35.0'
+  s.dependency 'Braintree/ThreeDSecure', '~> 6.35.0'
+  s.dependency 'Braintree/ApplePay', '~> 6.35.0'
 end

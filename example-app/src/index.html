@@ -1,26 +1,234 @@
-<!doctype html>
-<html lang="en" dir="ltr" class="hydrated">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Example Capacitor App</title>
-    <meta
-      name="viewport"
-      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
-    <meta name="format-detection" content="telephone=no" />
-  </head>
-  <body>
-    <main>
-      <h1>Capacitor Test Plugin Project</h1>
-      <p>
-        This project can be used to test out the functionality of your plugin. Nothing in the
-        <em>example-app/</em> folder will be published to npm when using this template, so you can create away!
-      </p>
-      <label for="echoInput">Echo Text:</label>
-      <input type="text" id="echoInput" name="echoInput" value="Hello World!" />
-      <button onclick="testEcho()">Click Me!</button>
-    </main>
+<!DOCTYPE html>
+<html lang="en">
 
-    <script src="./js/example.js" type="module"></script>
-  </body>
+<head>
+    <meta charset="utf-8" />
+    <title>Capacitor Braintree Plugin Example</title>
+
+    <base href="/" />
+
+    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+
+    <!-- add to homescreen for ios -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Braintree Example" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+</head>
+
+<body>
+    <div id="app">
+        <div class="container">
+            <h1>Capacitor Braintree Plugin Example</h1>
+
+            <div class="card">
+                <h2>Payment Methods</h2>
+
+                <div class="button-group">
+                    <button id="checkAvailability" class="btn btn-primary">
+                        Check Payment Availability
+                    </button>
+
+                    <button id="setupApplePay" class="btn btn-secondary">
+                        Setup Apple Pay
+                    </button>
+
+                    <button id="launchGooglePay" class="btn btn-secondary">
+                        Launch Google Pay
+                    </button>
+
+                    <button id="presentApplePay" class="btn btn-secondary">
+                        Present Apple Pay
+                    </button>
+
+                    <button id="processPayment" class="btn btn-success">
+                        Process Payment ($10.00)
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Payment Results</h2>
+                <div id="results" class="results">
+                    <p>No payment results yet. Try making a payment above.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Logs</h2>
+                <div id="logs" class="logs">
+                    <p>Plugin logs will appear here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #555;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .results, .logs {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            min-height: 100px;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-y: auto;
+        }
+
+        .success {
+            color: #28a745;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+
+        .info {
+            color: #007bff;
+        }
+    </style>
+
+    <script type="module" src="./js/example.js"></script>
+    <script>
+        // Initialize the example
+        let braintreeExample;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            braintreeExample = new (await import('./js/example.js')).default();
+
+            // Add event listeners
+            document.getElementById('checkAvailability').addEventListener('click', async () => {
+                const result = await braintreeExample.checkPaymentAvailability();
+                addLog(`Payment availability: ${result}`, result ? 'success' : 'error');
+            });
+
+            document.getElementById('setupApplePay').addEventListener('click', async () => {
+                await braintreeExample.setupApplePay();
+                addLog('Apple Pay setup completed', 'info');
+            });
+
+            document.getElementById('launchGooglePay').addEventListener('click', async () => {
+                const result = await braintreeExample.launchGooglePay();
+                if (result) {
+                    addResult('Google Pay Payment', result);
+                    addLog('Google Pay payment successful', 'success');
+                } else {
+                    addLog('Google Pay payment cancelled or failed', 'error');
+                }
+            });
+
+            document.getElementById('presentApplePay').addEventListener('click', async () => {
+                const result = await braintreeExample.presentApplePay();
+                if (result) {
+                    addResult('Apple Pay Payment', result);
+                    addLog('Apple Pay payment successful', 'success');
+                } else {
+                    addLog('Apple Pay payment cancelled or failed', 'error');
+                }
+            });
+
+            document.getElementById('processPayment').addEventListener('click', async () => {
+                const result = await braintreeExample.processPayment();
+                if (result) {
+                    addResult('Complete Payment Flow', result);
+                    addLog('Payment process completed successfully', 'success');
+                } else {
+                    addLog('Payment process failed or was cancelled', 'error');
+                }
+            });
+        });
+
+        function addLog(message, type = 'info') {
+            const logsDiv = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = type;
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            logsDiv.appendChild(logEntry);
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+
+        function addResult(title, data) {
+            const resultsDiv = document.getElementById('results');
+            const resultEntry = document.createElement('div');
+            resultEntry.innerHTML = `
+                <h3>${title}</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+                <hr>
+            `;
+            resultsDiv.appendChild(resultEntry);
+        }
+    </script>
+</body>
+
 </html>

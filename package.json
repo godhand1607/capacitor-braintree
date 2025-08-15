@@ -1,7 +1,7 @@
 {
   "name": "capacitor-braintree",
-  "version": "0.0.1",
-  "description": "Braintree Capacitor Plugin",
+  "version": "1.0.0",
+  "description": "A Capacitor plugin for the Braintree mobile payment processing SDK with 3D secure and Data Collecting.",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",
   "types": "dist/esm/index.d.ts",
@@ -27,7 +27,16 @@
   "keywords": [
     "capacitor",
     "plugin",
-    "native"
+    "native",
+    "braintree",
+    "payment",
+    "3ds",
+    "data collector",
+    "3ds 2",
+    "3d secure",
+    "threeD secure",
+    "apple pay",
+    "google pay"
   ],
   "scripts": {
     "verify": "npm run verify:ios && npm run verify:android && npm run verify:web",
